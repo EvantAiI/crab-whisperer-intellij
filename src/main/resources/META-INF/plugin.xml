@@ -7,13 +7,15 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>com.jetbrains.rust</depends>
 
-    <resource-bundle>messages.MyBundle</resource-bundle>
+    <resource-bundle>messages.WhispererBundle</resource-bundle>
+
+    <projectListeners>
+        <listener class="com.github.evantaii.crabwhispererintellij.editor.inlay.ErrorInlayDaemonListener" 
+                  topic="com.intellij.codeInsight.daemon.DaemonCodeAnalyzer$DaemonListener"/>
+    </projectListeners>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.evantaii.crabwhispererintellij.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.evantaii.crabwhispererintellij.startup.MyProjectActivity" />
-
-        <annotator language="Rust" implementationClass="com.github.evantaii.crabwhispererintellij.crab.CrabAnnotator" />
-        <consoleFilterProvider implementation="com.github.evantaii.crabwhispererintellij.crab.CrabConsoleFilterProvider" />
+        <toolWindow factoryClass="com.github.evantaii.crabwhispererintellij.toolWindow.WhispererToolWindowFactory" id="WhispererToolWindow"/>
+        <consoleFilterProvider implementation="com.github.evantaii.crabwhispererintellij.console.PluginConsoleFilterProvider" />
     </extensions>
 </idea-plugin>
