@@ -1,6 +1,8 @@
 package com.github.evantaii.crabwhispererintellij.editor.inlay
 
 import com.github.evantaii.crabwhispererintellij.icons.PluginIcons
+import com.github.evantaii.crabwhispererintellij.settings.WhispererSettingsListener
+import com.github.evantaii.crabwhispererintellij.settings.WhispererSettingsState
 import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.codeInsight.daemon.impl.HighlightInfo
 import com.intellij.lang.annotation.HighlightSeverity
@@ -9,12 +11,14 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.ex.MarkupModelEx
 import com.intellij.openapi.editor.impl.DocumentMarkupModel
 import com.intellij.openapi.fileEditor.FileEditor
+import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.TextEditor
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.util.Key
 import javax.swing.Icon
 
-class ErrorInlayDaemonListener : DaemonCodeAnalyzer.DaemonListener {
+class ErrorInlayDaemonListener : DaemonCodeAnalyzer.DaemonListener, WhispererSettingsListener {
 
     companion object {
         private val ERROR_SEVERITY_KEY = Key.create<HighlightSeverity>("ERROR_SEVERITY_KEY")
@@ -22,6 +26,8 @@ class ErrorInlayDaemonListener : DaemonCodeAnalyzer.DaemonListener {
     }
 
     override fun daemonFinished(fileEditors: Collection<FileEditor>) {
+        if (!WhispererSettingsState.getInstance().enableErrorInlays) return
+
         ApplicationManager.getApplication().invokeLater {
             fileEditors.filterIsInstance<TextEditor>().forEach { textEditor ->
                 val editor = textEditor.editor
@@ -29,6 +35,26 @@ class ErrorInlayDaemonListener : DaemonCodeAnalyzer.DaemonListener {
                 refreshEditor(project, editor)
             }
         }
+    }
+
+    override fun settingsChanged(settings: WhispererSettingsState) {
+        if (!settings.enableErrorInlays) {
+            ApplicationManager.getApplication().invokeLater {
+                ProjectManager.getInstance().openProjects.forEach { project ->
+                    FileEditorManager.getInstance(project).allEditors.forEach { fileEditor ->
+                        if (fileEditor is TextEditor) {
+                            clearInlays(fileEditor.editor)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun clearInlays(editor: Editor) {
+        val inlays = editor.inlayModel.getAfterLineEndElementsInRange(0, editor.document.textLength)
+            .filter { it.getUserData(ERROR_INLAY_KEY) == true }
+        inlays.forEach { it.dispose() }
     }
 
     private fun refreshEditor(project: Project, editor: Editor) {

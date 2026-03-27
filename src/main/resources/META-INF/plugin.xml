@@ -12,9 +12,14 @@
     <projectListeners>
         <listener class="com.github.evantaii.crabwhispererintellij.editor.inlay.ErrorInlayDaemonListener" 
                   topic="com.intellij.codeInsight.daemon.DaemonCodeAnalyzer$DaemonListener"/>
+        <listener class="com.github.evantaii.crabwhispererintellij.editor.inlay.ErrorInlayDaemonListener" 
+                  topic="com.github.evantaii.crabwhispererintellij.settings.WhispererSettingsListener"/>
     </projectListeners>
 
     <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.github.evantaii.crabwhispererintellij.settings.WhispererSettingsState" />
+        <applicationConfigurable parentId="tools" instance="com.github.evantaii.crabwhispererintellij.settings.WhispererSettingsConfigurable" id="com.github.evantaii.crabwhispererintellij.settings.WhispererSettingsConfigurable" displayName="Crab Whisperer" />
+
         <toolWindow factoryClass="com.github.evantaii.crabwhispererintellij.toolWindow.WhispererToolWindowFactory" id="WhispererToolWindow"/>
         <consoleFilterProvider implementation="com.github.evantaii.crabwhispererintellij.console.PluginConsoleFilterProvider" />
     </extensions>
